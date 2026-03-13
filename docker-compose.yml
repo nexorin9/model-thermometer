@@ -1,0 +1,33 @@
+# Model Thermometer Docker Compose 配置
+version: "3.8"
+
+services:
+  model-thermometer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: model-thermometer
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - HUGGINGFACE_API_KEY=${HUGGINGFACE_API_KEY:-}
+      - PROVIDER=${PROVIDER:-OPENAI}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-3.5-turbo}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-3-sonnet-20240229}
+      - HUGGINGFACE_MODEL=${HUGGINGFACE_MODEL:-meta-llama/Llama-2-7b-chat-hf}
+      - OLLAMA_URL=${OLLAMA_URL:-http://localhost:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama2}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs 2>/dev/null || true
+      - ./models:/app/models 2>/dev/null || true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
